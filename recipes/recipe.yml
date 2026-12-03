@@ -149,10 +149,6 @@ modules:
       # Configure nsswitch for mDNS (replace systemd-resolved nss with avahi)
       - |
         sed -i 's/^hosts:.*/hosts: files mymachines myhostname mdns_minimal [NOTFOUND=return] dns/' /etc/nsswitch.conf
-      # The build container may bind-mount /etc/resolv.conf. Drop that mount
-      # before the files module installs the static file that ships in the
-      # image. Runtime replacements are still handled by fix-resolv-conf.
-      - "umount /etc/resolv.conf 2>/dev/null || true"
         
   - type: systemd
     system:
@@ -169,6 +165,15 @@ modules:
         destination: /usr
       - source: etc
         destination: /etc
+  - type: script
+    snippets:
+      # The build container bind-mounts /etc/resolv.conf, so the files module
+      # cannot replace it. Unmount it in this same layer and write the static
+      # file that should be part of the image. fix-resolv-conf still repairs
+      # it at boot after a rebase from a resolv.conf-managed system.
+      - |
+        umount /etc/resolv.conf 2>/dev/null || true
+        cat /usr/share/maverick-os/resolv.conf > /etc/resolv.conf
   - type: systemd
     system:
       enabled:
