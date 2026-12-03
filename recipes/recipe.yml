@@ -149,6 +149,10 @@ modules:
       # Configure nsswitch for mDNS (replace systemd-resolved nss with avahi)
       - |
         sed -i 's/^hosts:.*/hosts: files mymachines myhostname mdns_minimal [NOTFOUND=return] dns/' /etc/nsswitch.conf
+      # The build container may bind-mount /etc/resolv.conf. Drop that mount
+      # before the files module installs the static file that ships in the
+      # image. Runtime replacements are still handled by fix-resolv-conf.
+      - "umount /etc/resolv.conf 2>/dev/null || true"
         
   - type: systemd
     system:
