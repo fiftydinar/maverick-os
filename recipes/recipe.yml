@@ -165,15 +165,6 @@ modules:
         destination: /usr
       - source: etc
         destination: /etc
-  - type: script
-    snippets:
-      # The build container bind-mounts /etc/resolv.conf, so the files module
-      # cannot replace it. Unmount it in this same layer and write the static
-      # file that should be part of the image. fix-resolv-conf still repairs
-      # it at boot after a rebase from a resolv.conf-managed system.
-      - |
-        umount /etc/resolv.conf 2>/dev/null || true
-        cat /usr/share/maverick-os/resolv.conf > /etc/resolv.conf
   - type: systemd
     system:
       enabled:
