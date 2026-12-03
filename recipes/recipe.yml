@@ -32,6 +32,14 @@ modules:
         # Network
         - networkmanager
         - wget
+        # yserver runtime dependencies (X server itself comes from the
+        # xfce-aerolike package release below)
+        - libinput
+        - libxkbcommon
+        - libxshmfence
+        - vulkan-icd-loader
+        - xorg-xauth
+        - xkeyboard-config
         # Bluetooth
         - bluez
         - bluez-obex
@@ -73,8 +81,33 @@ modules:
 
   - type: script
     snippets:
-      # Install all optional dependencies for xarchiver
-      - "pacman -Syu --needed --noconfirm --asdeps $(expac -Ss '%o' xarchiver)"
+      # Pull the packages that are built in xfce-aerolike's packages release.
+      # yserver is built there only as a distribution artifact; it is not
+      # installed into the XFCE image.
+      - |
+        PKGS_URL="https://github.com/fiftydinar/xfce-aerolike/releases/download/packages/xfce-aerolike-packages.tar.gz"
+        wget --retry-connrefused --tries=10 "$PKGS_URL" -O /tmp/pkgs.tar.gz
+        rm -rf /tmp/packages
+        mkdir -p /tmp/packages
+        tar -xzf /tmp/pkgs.tar.gz -C /tmp/
+        for pattern in \
+          /tmp/packages/yserver-*.pkg.tar.zst \
+          /tmp/packages/linux-*.pkg.tar.zst \
+          /tmp/packages/bcachefs-tools-*.pkg.tar.zst \
+          /tmp/packages/gtk-nocsd-git-*.pkg.tar.zst \
+          /tmp/packages/systemd-*.pkg.tar.zst; do
+          [ -e "$pattern" ] || { echo "ERROR: package missing: $pattern"; exit 1; }
+        done
+        pacman -U --noconfirm --ask 4 \
+          /tmp/packages/yserver-*.pkg.tar.zst \
+          /tmp/packages/linux-*.pkg.tar.zst \
+          /tmp/packages/bcachefs-tools-*.pkg.tar.zst \
+          /tmp/packages/gtk-nocsd-git-*.pkg.tar.zst \
+          /tmp/packages/systemd-*.pkg.tar.zst
+        for pkg in yserver linux bcachefs-tools gtk-nocsd-git systemd; do
+          pacman -Q "$pkg" >/dev/null 2>&1 || { echo "ERROR: $pkg did not install"; exit 1; }
+        done
+        rm -rf /tmp/packages /tmp/pkgs.tar.gz
       # Symlink dash to sh with pacman hook to persist across bash updates
       - "ln -sfT /usr/bin/dash /usr/bin/sh"
       - |
@@ -107,6 +140,12 @@ modules:
       - "echo 'LANG=en_US.UTF-8' > /etc/locale.conf"
       # Set nano as the default editor
       - "echo 'VISUAL=nano\nEDITOR=nano' >> /etc/environment"
+      # gtk-nocsd, matching the package taken from the XFCE package release.
+      - |
+        if [ -e /usr/lib/libgtk-nocsd.so ]; then
+          echo 'LD_PRELOAD=/usr/lib/libgtk-nocsd.so' >> /etc/environment
+          echo 'SHARUN_ALLOW_LD_PRELOAD=1' >> /etc/environment
+        fi
       # Configure nsswitch for mDNS (replace systemd-resolved nss with avahi)
       - |
         sed -i 's/^hosts:.*/hosts: files mymachines myhostname mdns_minimal [NOTFOUND=return] dns/' /etc/nsswitch.conf
