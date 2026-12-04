@@ -45,7 +45,6 @@ modules:
         - fontconfig
         - freetype2
         - pam
-        - seatd
         # Bluetooth
         - bluez
         - bluez-obex
@@ -96,7 +95,7 @@ modules:
         mkdir -p /tmp/packages
         tar -xzf /tmp/pkgs.tar.gz -C /tmp/
         for pattern in \
-          /tmp/packages/yserver-git-*.pkg.tar.zst \
+          /tmp/packages/yserver-*.pkg.tar.zst \
           /tmp/packages/maverick-[0-9]*.pkg.tar.zst \
           /tmp/packages/maverick-login-*.pkg.tar.zst \
           /tmp/packages/maverick-lockscreen-*.pkg.tar.zst \
@@ -108,7 +107,7 @@ modules:
           [ -e "$pattern" ] || { echo "ERROR: package missing: $pattern"; exit 1; }
         done
         pacman -U --noconfirm --ask 4 \
-          /tmp/packages/yserver-git-*.pkg.tar.zst \
+          /tmp/packages/yserver-*.pkg.tar.zst \
           /tmp/packages/maverick-[0-9]*.pkg.tar.zst \
           /tmp/packages/maverick-login-*.pkg.tar.zst \
           /tmp/packages/maverick-lockscreen-*.pkg.tar.zst \
@@ -117,7 +116,7 @@ modules:
           /tmp/packages/bcachefs-tools-*.pkg.tar.zst \
           /tmp/packages/gtk-nocsd-git-*.pkg.tar.zst \
           /tmp/packages/systemd-*.pkg.tar.zst
-        for pkg in yserver-git maverick maverick-login maverick-lockscreen maverick-power-management linux bcachefs-tools gtk-nocsd-git systemd; do
+        for pkg in yserver maverick maverick-login maverick-lockscreen maverick-power-management linux bcachefs-tools gtk-nocsd-git systemd; do
           pacman -Q "$pkg" >/dev/null 2>&1 || { echo "ERROR: $pkg did not install"; exit 1; }
         done
         # greetd needs device access because starty runs yserver in the greeter
