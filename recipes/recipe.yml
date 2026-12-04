@@ -130,6 +130,23 @@ modules:
         usermod -d /var/lib/greetd greeter
         usermod -aG video,input greeter
         rm -rf /tmp/packages /tmp/pkgs.tar.gz
+      # Reliabilitty: the factory X11 terminal. Installed from the upstream
+      # static musl release so it has no runtime library dependencies.
+      - |
+        RTTY_VER=0.1.24
+        RTTY_URL="https://github.com/pkgforge-apps/reliabilitty/releases/download/v${RTTY_VER}/reliabilitty-$(uname -m)-linux.tar.xz"
+        wget --retry-connrefused --tries=10 "$RTTY_URL" -O /tmp/reliabilitty.tar.xz
+        rm -rf /tmp/reliabilitty
+        mkdir -p /tmp/reliabilitty
+        tar -xJf /tmp/reliabilitty.tar.xz -C /tmp/reliabilitty --strip-components=1
+        install -Dm755 /tmp/reliabilitty/rtty /usr/bin/rtty
+        install -Dm644 /tmp/reliabilitty/share/applications/reliabilitty.desktop /usr/share/applications/reliabilitty.desktop
+        mkdir -p /usr/share/icons
+        cp -a /tmp/reliabilitty/share/icons/. /usr/share/icons/
+        install -Dm644 /tmp/reliabilitty/LICENSE /usr/share/licenses/reliabilitty/LICENSE
+        command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true
+        command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q /usr/share/icons/hicolor || true
+        rm -rf /tmp/reliabilitty /tmp/reliabilitty.tar.xz
       # Symlink dash to sh with pacman hook to persist across bash updates
       - "ln -sfT /usr/bin/dash /usr/bin/sh"
       - |
@@ -199,6 +216,9 @@ modules:
 
   - type: script
     snippets:
+      # The files module may not preserve the executable bit of the session
+      # wrapper; the display manager execs it directly.
+      - "chmod 0755 /usr/bin/maverick-session"
       - |
         KERNEL_VER=$(for d in /usr/lib/modules/*/; do [ -f "${d}modules.dep" ] && basename "$d"; done | sort -V | tail -1)
         [ -n "$KERNEL_VER" ] || { echo "ERROR: no kernel with modules.dep under /usr/lib/modules"; ls -la /usr/lib/modules; exit 1; }

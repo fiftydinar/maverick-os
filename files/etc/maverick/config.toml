@@ -1,0 +1,4 @@
+# System-wide Maverick defaults. The session uses this file when the user has
+# no $XDG_CONFIG_HOME/maverick/config.toml of their own.
+[dock]
+pinned = ["reliabilitty"]

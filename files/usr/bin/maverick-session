@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+# Prefer the user's own config; fall back to the system-wide defaults (which
+# pin the factory terminal in the dock) only when there is none.
+if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/maverick/config.toml" ]; then
+    set --
+else
+    set -- --config /etc/maverick/config.toml
+fi
+
+exec /usr/bin/starty /bin/sh -c '
+    if command -v maverick-power-management >/dev/null 2>&1; then
+        maverick-power-management &
+        power=$!
+    fi
+    maverick "$@"
+    status=$?
+    [ -n "${power:-}" ] && kill "$power" 2>/dev/null
+    exit "$status"
+' sh "$@"
