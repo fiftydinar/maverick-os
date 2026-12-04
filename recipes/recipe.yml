@@ -106,7 +106,9 @@ modules:
           /tmp/packages/systemd-*.pkg.tar.zst; do
           [ -e "$pattern" ] || { echo "ERROR: package missing: $pattern"; exit 1; }
         done
-        pacman -U --noconfirm --ask 4 \
+        # maverick-login ships the greetd config.toml, which the greetd package
+        # already owns; let the greeter's copy replace it.
+        pacman -U --noconfirm --ask 4 --overwrite '/etc/greetd/config.toml' \
           /tmp/packages/yserver-*.pkg.tar.zst \
           /tmp/packages/maverick-[0-9]*.pkg.tar.zst \
           /tmp/packages/maverick-login-*.pkg.tar.zst \
