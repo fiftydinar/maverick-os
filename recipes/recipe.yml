@@ -216,9 +216,6 @@ modules:
 
   - type: script
     snippets:
-      # The files module may not preserve the executable bit of the session
-      # wrapper; the display manager execs it directly.
-      - "chmod 0755 /usr/bin/maverick-session"
       - |
         KERNEL_VER=$(for d in /usr/lib/modules/*/; do [ -f "${d}modules.dep" ] && basename "$d"; done | sort -V | tail -1)
         [ -n "$KERNEL_VER" ] || { echo "ERROR: no kernel with modules.dep under /usr/lib/modules"; ls -la /usr/lib/modules; exit 1; }
