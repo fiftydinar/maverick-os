@@ -57,6 +57,8 @@ modules:
         - phodav
         # Containers
         - distrobox
+        # Cursor theme (scalable SVG source; maverick rasterises it)
+        - breeze-cursors
         # Font
         - noto-fonts
         - noto-fonts-cjk
@@ -182,6 +184,8 @@ modules:
       - "echo 'LANG=en_US.UTF-8' > /etc/locale.conf"
       # Set nano as the default editor
       - "echo 'VISUAL=nano\nEDITOR=nano' >> /etc/environment"
+      # White scalable cursor theme (Breeze Light ships cursors_scalable SVGs)
+      - "echo 'XCURSOR_THEME=Breeze_Light\nXCURSOR_SIZE=24' >> /etc/environment"
       # gtk-nocsd, matching the package taken from the XFCE package release.
       - |
         if [ -e /usr/lib/libgtk-nocsd.so ]; then
