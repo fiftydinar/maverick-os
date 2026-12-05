@@ -1,0 +1,6 @@
+# yserver opens /dev/input directly and has no seat manager. Input devices are
+# not tagged uaccess by default (only joysticks are), so tag the evdev nodes
+# here and pin them to seat0 (this image has a single seat). logind then grants
+# them to the active local session user via an ACL and revokes access when the
+# session becomes inactive.
+SUBSYSTEM=="input", KERNEL=="event*", TAG+="uaccess", ENV{ID_SEAT}="seat0"

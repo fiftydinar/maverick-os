@@ -121,10 +121,12 @@ modules:
         for pkg in yserver maverick maverick-login maverick-lockscreen maverick-power-management linux bcachefs-tools gtk-nocsd-git systemd; do
           pacman -Q "$pkg" >/dev/null 2>&1 || { echo "ERROR: $pkg did not install"; exit 1; }
         done
-        # greetd needs device access because starty runs yserver in the greeter
-        # and session processes. Its sysusers entry leaves home at "/", but
-        # starty writes logs and .Xauthority under $HOME, so give the greeter a
-        # writable home.
+        # starty runs yserver as the greeter, which opens /dev/dri and
+        # /dev/input directly. Regular sessions get those devices from logind's
+        # uaccess ACLs (see the udev rule that tags evdev as uaccess), but the
+        # greeter-class session is kept in the groups as a reliable fallback.
+        # Its sysusers entry leaves home at "/", but starty writes logs and
+        # .Xauthority under $HOME, so give the greeter a writable home.
         getent passwd greeter >/dev/null || useradd --system --home-dir /var/lib/greetd --shell /usr/bin/nologin greeter
         install -d -m 0755 -o greeter -g greeter /var/lib/greetd
         usermod -d /var/lib/greetd greeter
@@ -211,7 +213,6 @@ modules:
         - bootc-fetch-apply-updates.timer
         - fix-resolv-conf.service
         - unbound-cert-setup.service
-        - maverick-user-groups.service
 
   - type: signing
 
