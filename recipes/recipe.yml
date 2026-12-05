@@ -211,6 +211,7 @@ modules:
         - bootc-fetch-apply-updates.timer
         - fix-resolv-conf.service
         - unbound-cert-setup.service
+        - maverick-user-groups.service
 
   - type: signing
 

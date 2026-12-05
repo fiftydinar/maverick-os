@@ -1,0 +1,11 @@
+[Unit]
+Description=Add regular users to the input and video groups
+After=local-fs.target
+Before=greetd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/maverick-user-groups
+
+[Install]
+WantedBy=multi-user.target
