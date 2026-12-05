@@ -1,0 +1,11 @@
+[Unit]
+Description=Prepare the greetd greeter user
+After=local-fs.target systemd-sysusers.service
+Before=greetd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/maverick-greeter-setup
+
+[Install]
+WantedBy=multi-user.target

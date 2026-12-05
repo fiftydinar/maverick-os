@@ -126,7 +126,9 @@ modules:
         # uaccess ACLs (see the udev rule that tags evdev as uaccess), but the
         # greeter-class session is kept in the groups as a reliable fallback.
         # Its sysusers entry leaves home at "/", but starty writes logs and
-        # .Xauthority under $HOME, so give the greeter a writable home.
+        # .Xauthority under $HOME, so give the greeter a writable home. bootc
+        # recreates the greeter from sysusers on first boot, so these settings
+        # are re-applied at every boot by maverick-greeter-setup.service.
         getent passwd greeter >/dev/null || useradd --system --home-dir /var/lib/greetd --shell /usr/bin/nologin greeter
         install -d -m 0755 -o greeter -g greeter /var/lib/greetd
         usermod -d /var/lib/greetd greeter
@@ -213,6 +215,7 @@ modules:
         - bootc-fetch-apply-updates.timer
         - fix-resolv-conf.service
         - unbound-cert-setup.service
+        - maverick-greeter-setup.service
 
   - type: signing
 
