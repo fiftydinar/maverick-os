@@ -95,7 +95,7 @@ modules:
         mkdir -p /tmp/packages
         tar -xzf /tmp/pkgs.tar.gz -C /tmp/
         for pattern in \
-          /tmp/packages/yserver-*.pkg.tar.zst \
+          /tmp/packages/yserver-git-*.pkg.tar.zst \
           /tmp/packages/maverick-[0-9]*.pkg.tar.zst \
           /tmp/packages/maverick-login-*.pkg.tar.zst \
           /tmp/packages/maverick-lockscreen-*.pkg.tar.zst \
@@ -109,7 +109,7 @@ modules:
         # maverick-login ships the greetd config.toml, which the greetd package
         # already owns; let the greeter's copy replace it.
         pacman -U --noconfirm --ask 4 --overwrite '/etc/greetd/config.toml' \
-          /tmp/packages/yserver-*.pkg.tar.zst \
+          /tmp/packages/yserver-git-*.pkg.tar.zst \
           /tmp/packages/maverick-[0-9]*.pkg.tar.zst \
           /tmp/packages/maverick-login-*.pkg.tar.zst \
           /tmp/packages/maverick-lockscreen-*.pkg.tar.zst \
@@ -118,7 +118,7 @@ modules:
           /tmp/packages/bcachefs-tools-*.pkg.tar.zst \
           /tmp/packages/gtk-nocsd-git-*.pkg.tar.zst \
           /tmp/packages/systemd-*.pkg.tar.zst
-        for pkg in yserver maverick maverick-login maverick-lockscreen maverick-power-management linux bcachefs-tools gtk-nocsd-git systemd; do
+        for pkg in yserver-git maverick maverick-login maverick-lockscreen maverick-power-management linux bcachefs-tools gtk-nocsd-git systemd; do
           pacman -Q "$pkg" >/dev/null 2>&1 || { echo "ERROR: $pkg did not install"; exit 1; }
         done
         # starty runs yserver as the greeter, which opens /dev/dri and
@@ -137,8 +137,7 @@ modules:
       # Reliabilitty: the factory X11 terminal. Installed from the upstream
       # static musl release so it has no runtime library dependencies.
       - |
-        RTTY_VER=0.1.24
-        RTTY_URL="https://github.com/pkgforge-apps/reliabilitty/releases/download/v${RTTY_VER}/reliabilitty-$(uname -m)-linux.tar.xz"
+        RTTY_URL="https://github.com/pkgforge-apps/reliabilitty/releases/latest/download/reliabilitty-$(uname -m)-linux.tar.xz"
         wget --retry-connrefused --tries=10 "$RTTY_URL" -O /tmp/reliabilitty.tar.xz
         rm -rf /tmp/reliabilitty
         mkdir -p /tmp/reliabilitty
