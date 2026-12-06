@@ -3,3 +3,10 @@
 # only the keys it sets.
 [dock]
 pinned = ["reliabilitty"]
+
+# Root background, also used by the greeter and the lock screen unless they
+# override it with [login.wallpaper] / [lock.wallpaper].
+[wallpaper]
+enabled = true
+image = "/usr/share/backgrounds/Black-and-White-Jelly.webp"
+scaling = "zoom"
