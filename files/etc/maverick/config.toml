@@ -10,3 +10,11 @@ pinned = ["reliabilitty"]
 enabled = true
 image = "/usr/share/backgrounds/Black-and-White-Jelly.webp"
 scaling = "zoom"
+
+# Resolution-derived per-output DPI. 1920x1080 is 96 DPI (1x); 3840x2160 is
+# 192 DPI (2x). Physical panel size is not used. Override globally with
+# scale = 2.5 (or dpi = 240), or per output:
+# [display.outputs."DP-1"]
+# scale = 2.5
+[display]
+scale = "auto"
